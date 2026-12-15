@@ -8,16 +8,15 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
-import android.view.View
+import android.view.ViewGroup
 import android.widget.*
 import android.net.Uri
 
 class MainActivity : Activity() {
 
-    private val gold = Color.rgb(220, 170, 65)
-    private val black = Color.rgb(12, 12, 12)
+    private val gold = Color.rgb(225, 180, 75)
+    private val black = Color.rgb(10, 10, 10)
 
-    private lateinit var status: TextView
     private lateinit var configInfo: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,8 +25,14 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(28, 24, 28, 24)
+            setPadding(28, 35, 28, 35)
             setBackgroundColor(black)
+        }
+
+        val scroll = ScrollView(this).apply {
+            fillViewport = true
+            isVerticalScrollBarEnabled = false
+            addView(root)
         }
 
         val title = TextView(this).apply {
@@ -41,19 +46,44 @@ class MainActivity : Activity() {
         val subtitle = TextView(this).apply {
             text = "ROYAL PROTECTION"
             textSize = 13f
+            letterSpacing = 2f
             setTextColor(Color.LTGRAY)
             gravity = Gravity.CENTER
         }
 
-        status = TextView(this).apply {
-            text = "● VPN: НЕ ПОДКЛЮЧЁН"
-            textSize = 16f
+        val crown = TextView(this).apply {
+            text = "♛"
+            textSize = 65f
+            setTextColor(gold)
+            gravity = Gravity.CENTER
+        }
+
+        val statusCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            background = roundedBackground(
+                Color.rgb(25, 22, 16), gold
+            )
+            setPadding(18, 22, 18, 22)
+        }
+
+        val status = TextView(this).apply {
+            text = "VPN НЕ ПОДКЛЮЧЁН"
+            textSize = 17f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(gold)
             gravity = Gravity.CENTER
-            background = cardBackground()
-            setPadding(12, 20, 12, 20)
         }
+
+        val statusDescription = TextView(this).apply {
+            text = "Готов к настройке"
+            textSize = 13f
+            setTextColor(Color.LTGRAY)
+            gravity = Gravity.CENTER
+        }
+
+        statusCard.addView(status)
+        statusCard.addView(statusDescription, marginParams(38))
 
         configInfo = TextView(this).apply {
             text = "Конфигурация не импортирована"
@@ -66,7 +96,7 @@ class MainActivity : Activity() {
         connectButton.setOnClickListener {
             Toast.makeText(
                 this,
-                "Сначала необходимо подключить Xray",
+                "Xray ещё не подключён",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -80,14 +110,24 @@ class MainActivity : Activity() {
             startActivityForResult(intent, 100)
         }
 
-        root.addView(title, params(65))
-        root.addView(subtitle, params(40))
-        root.addView(status, params(75))
-        root.addView(configInfo, params(55))
-        root.addView(connectButton, params(70))
-        root.addView(importButton, params(70))
+        val footer = TextView(this).apply {
+            text = "KING VPN • ROYAL ULTRA"
+            textSize = 11f
+            letterSpacing = 1.5f
+            setTextColor(gold)
+            gravity = Gravity.CENTER
+        }
 
-        setContentView(root)
+        root.addView(crown, marginParams(85))
+        root.addView(title, marginParams(55))
+        root.addView(subtitle, marginParams(55))
+        root.addView(statusCard, marginParams(100))
+        root.addView(configInfo, marginParams(65))
+        root.addView(connectButton, marginParams(75))
+        root.addView(importButton, marginParams(75))
+        root.addView(footer, marginParams(60))
+
+        setContentView(scroll)
 
         val saved = getSharedPreferences("kingvpn", MODE_PRIVATE)
             .getString("config", null)
@@ -97,11 +137,14 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun cardBackground(): GradientDrawable {
+    private fun roundedBackground(
+        color: Int,
+        stroke: Int
+    ): GradientDrawable {
         return GradientDrawable().apply {
-            setColor(Color.rgb(25, 23, 18))
-            setStroke(2, gold)
-            cornerRadius = 24f
+            setColor(color)
+            setStroke(2, stroke)
+            cornerRadius = 28f
         }
     }
 
@@ -118,12 +161,12 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun params(height: Int): LinearLayout.LayoutParams {
+    private fun marginParams(height: Int): LinearLayout.LayoutParams {
         return LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
             height
         ).apply {
-            bottomMargin = 20
+            bottomMargin = 18
         }
     }
 
